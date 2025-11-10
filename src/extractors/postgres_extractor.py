@@ -163,3 +163,5 @@ class PostgresExtractor:
             logger.error(f"Error getting table schema: {str(e)}")
             raise
 
+
+

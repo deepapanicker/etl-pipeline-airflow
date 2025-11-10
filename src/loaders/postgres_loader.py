@@ -160,3 +160,5 @@ class PostgresLoader:
         
         logger.info(f"Upserted {len(df)} records")
 
+
+

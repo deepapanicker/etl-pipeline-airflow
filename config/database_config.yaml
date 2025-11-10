@@ -1,0 +1,29 @@
+# Database Configuration
+# Use environment variables for sensitive values in production
+
+source_db:
+  type: postgresql
+  host: ${SOURCE_DB_HOST:-localhost}
+  port: ${SOURCE_DB_PORT:-5432}
+  database: ${SOURCE_DB_NAME:-source_db}
+  username: ${SOURCE_DB_USER:-postgres}
+  password: ${SOURCE_DB_PASSWORD:-postgres}
+  schema: public
+  sslmode: prefer
+
+target_db:
+  type: postgresql
+  host: ${TARGET_DB_HOST:-localhost}
+  port: ${TARGET_DB_PORT:-5432}
+  database: ${TARGET_DB_NAME:-target_db}
+  username: ${TARGET_DB_USER:-postgres}
+  password: ${TARGET_DB_PASSWORD:-postgres}
+  schema: public
+  sslmode: prefer
+
+# Connection pool settings
+connection_pool:
+  max_connections: 10
+  min_connections: 2
+  connection_timeout: 30
+

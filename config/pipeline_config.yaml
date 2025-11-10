@@ -1,0 +1,83 @@
+# Pipeline Configuration
+
+pipelines:
+  - name: customer_data_pipeline
+    description: "ETL pipeline for customer data"
+    schedule: "0 2 * * *"  # Daily at 2 AM
+    enabled: true
+    
+    source:
+      database: source_db
+      tables:
+        - name: customers
+          schema: public
+        - name: orders
+          schema: public
+    
+    transformations:
+      - name: deduplicate
+        type: deduplication
+        key_columns: ["customer_id", "email"]
+        
+      - name: validate_email
+        type: validation
+        rules:
+          - field: email
+            rule: email_format
+            
+      - name: calculate_metrics
+        type: aggregation
+        metrics:
+          - total_orders
+          - total_revenue
+          - avg_order_value
+    
+    target:
+      database: target_db
+      table: customer_analytics
+      load_mode: upsert  # append, replace, upsert
+      unique_key: customer_id
+    
+    validation:
+      enabled: true
+      rules:
+        - name: not_null_check
+          columns: ["customer_id", "email"]
+        - name: data_type_check
+          columns: ["customer_id", "order_amount"]
+  
+  - name: order_processing_pipeline
+    description: "ETL pipeline for order processing"
+    schedule: "0 */6 * * *"  # Every 6 hours
+    enabled: true
+    
+    source:
+      database: source_db
+      tables:
+        - name: orders
+          schema: public
+    
+    transformations:
+      - name: enrich_customer_data
+        type: join
+        join_table: customers
+        join_key: customer_id
+        
+      - name: calculate_totals
+        type: calculation
+        formula: "order_amount + tax_amount + shipping_cost"
+        target_column: total_amount
+    
+    target:
+      database: target_db
+      table: order_analytics
+      load_mode: append
+
+# Global settings
+settings:
+  batch_size: 10000
+  max_retries: 3
+  retry_delay_seconds: 60
+  enable_logging: true
+  log_level: INFO
+
